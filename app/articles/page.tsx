@@ -4,8 +4,8 @@ import { getCategorisedArticles } from "@/lib/articles"
 
 export const dynamic = "force-dynamic"
 
-const ArticlesPage = () => {
-  const articles = getCategorisedArticles()
+const ArticlesPage = async () => {
+  const articles = await getCategorisedArticles()
   const categories = Object.keys(articles)
   const total = categories.reduce((sum, key) => sum + articles[key].length, 0)
 

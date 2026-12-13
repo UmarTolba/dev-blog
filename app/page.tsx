@@ -5,8 +5,8 @@ import { formatArticleDate } from "@/lib/formatDate"
 
 export const dynamic = "force-dynamic"
 
-const HomePage = () => {
-  const latest = getSortedArticles().slice(-3).reverse()
+const HomePage = async () => {
+  const latest = (await getSortedArticles()).slice(-3).reverse()
 
   return (
     <main className="mx-auto max-w-shell px-6 md:px-10">

@@ -3,7 +3,7 @@ import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 import DeleteArticleButton from "@/components/DeleteArticleButton"
 import { getCurrentUser } from "@/lib/auth"
-import { database } from "@/lib/database"
+import { countUsers } from "@/server/auth"
 import { getSortedArticles } from "@/lib/articles"
 import { formatArticleDate } from "@/lib/formatDate"
 
@@ -16,12 +16,8 @@ export default async function AdminPage() {
   if (!user) redirect("/login")
   if (user.role !== "admin") redirect("/")
 
-  const articles = getSortedArticles().slice().reverse()
-  const userCount = (
-    database.prepare("SELECT COUNT(*) AS count FROM users").get() as {
-      count: number
-    }
-  ).count
+  const articles = (await getSortedArticles()).slice().reverse()
+  const userCount = await countUsers()
 
   return (
     <main className="mx-auto max-w-shell px-6 py-12 md:px-10 md:py-16">

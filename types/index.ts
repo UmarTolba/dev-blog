@@ -8,6 +8,6 @@ export type ArticleItem = {
 export type ArticleData = ArticleItem & {
   contentHtml: string
   contentMarkdown: string
-  userId: number | null
+  userId: string | null
   authorName: string | null
 }

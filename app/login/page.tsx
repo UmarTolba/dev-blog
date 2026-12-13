@@ -22,7 +22,7 @@ export default function LoginPage() {
         <p role="status" className="mt-6 max-w-xl border-l-2 border-accent pl-4 text-meta">
           Admin access is not configured on this server. Set <code>ADMIN_EMAIL</code>{" "}
           and an <code>ADMIN_PASSWORD</code> of at least 12 characters in{" "}
-          <code>nextjs-blog/.env.local</code>, then restart the app.
+          <code>.env.local</code>, then restart the app.
         </p>
       )}
       <div className="mt-8">

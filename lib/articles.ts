@@ -2,8 +2,8 @@ import fs from "fs"
 import matter from "gray-matter"
 import path from "path"
 import moment from "moment"
-import { getArticlePath, getArticlePaths, removeArticlePath } from "@/lib/articlePaths"
-import { database } from "@/lib/database"
+import { getArticlePath, getArticlePaths, removeArticlePath } from "@/server/articleStore"
+import User from "@/server/models/User"
 import { remark } from "remark"
 import html from "remark-html"
 
@@ -26,10 +26,10 @@ const getYoutubeId = (value: string): string | null => {
   }
 }
 
-export const getSortedArticles = (): ArticleItem[] => {
+export const getSortedArticles = async (): Promise<ArticleItem[]> => {
   const allArticlesData: ArticleItem[] = []
 
-  for (const articlePath of getArticlePaths()) {
+  for (const articlePath of await getArticlePaths()) {
     const fullPath = path.join(process.cwd(), articlePath)
     let fileContents: string
     try {
@@ -41,7 +41,7 @@ export const getSortedArticles = (): ArticleItem[] => {
         "code" in error &&
         error.code === "ENOENT"
       ) {
-        removeArticlePath(fullPath)
+        await removeArticlePath(fullPath)
         continue
       }
       throw error
@@ -69,8 +69,8 @@ export const getSortedArticles = (): ArticleItem[] => {
   })
 }
 
-export const getCategorisedArticles = (): Record<string, ArticleItem[]> =>
-  getSortedArticles().reduce<Record<string, ArticleItem[]>>((categories, article) => {
+export const getCategorisedArticles = async (): Promise<Record<string, ArticleItem[]>> =>
+  (await getSortedArticles()).reduce<Record<string, ArticleItem[]>>((categories, article) => {
     categories[article.category] ??= []
     categories[article.category].push(article)
     return categories
@@ -79,7 +79,7 @@ export const getCategorisedArticles = (): Record<string, ArticleItem[]> =>
 export const getArticleData = async (
   slug: string,
 ): Promise<ArticleData | null> => {
-  const articlePath = getArticlePath(slug)
+  const articlePath = await getArticlePath(slug)
   if (!articlePath) return null
 
   const fullPath = path.join(process.cwd(), articlePath.path)
@@ -93,7 +93,7 @@ export const getArticleData = async (
       "code" in error &&
       error.code === "ENOENT"
     ) {
-      removeArticlePath(fullPath)
+      await removeArticlePath(fullPath)
       return null
     }
     throw error
@@ -125,10 +125,8 @@ export const getArticleData = async (
     )
   })
   const author = articlePath.userId
-    ? (database
-        .prepare("SELECT name FROM users WHERE id = ?")
-        .get(articlePath.userId) as { name: string } | undefined)
-    : undefined
+    ? await User.findById(articlePath.userId).lean()
+    : null
 
   return {
     id: slug,
